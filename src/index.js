@@ -22,6 +22,10 @@ const {
 const { createDatabase } = require("./database");
 const { commands } = require("./commands");
 const {
+  buildTicketHandlerComponents,
+  buildTicketTermsContainer,
+  buildGiyuPaymentRulesContainer,
+  buildTrudisPaymentRulesContainer,
   formatPublicReportForm,
   formatReportForm,
   formatTicketDetails,
@@ -38,6 +42,7 @@ const database = createDatabase(databasePath);
 const ticketCreationQueues = new Map();
 const pendingTicketOrders = new Map();
 const ticketTypes = ["robux", "gcreds", "discord", "prems", "report"];
+const agreementTicketTypes = new Set(["robux", "gcreds", "discord", "prems"]);
 
 const client = new Client({
   intents: [
@@ -387,6 +392,7 @@ async function createTicketForUser(guild, user, member, ticketType, respond, ord
       displayName.toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").slice(0, 70) ||
       "member";
     const safeTicketType = ticketType.toLowerCase().replace(/[^a-z0-9-]/g, "-");
+    const requiresAgreement = agreementTicketTypes.has(ticketType);
     const permissionOverwrites = [
       {
         id: guild.id,
@@ -396,9 +402,10 @@ async function createTicketForUser(guild, user, member, ticketType, respond, ord
         id: user.id,
         allow: [
           PermissionFlagsBits.ViewChannel,
-          PermissionFlagsBits.SendMessages,
+          ...(!requiresAgreement ? [PermissionFlagsBits.SendMessages] : []),
           PermissionFlagsBits.ReadMessageHistory,
         ],
+        ...(requiresAgreement ? { deny: [PermissionFlagsBits.SendMessages] } : {}),
       },
     ];
     if (settings.support_role_id) {
@@ -419,6 +426,12 @@ async function createTicketForUser(guild, user, member, ticketType, respond, ord
       permissionOverwrites,
     });
     database.createTicket(guild.id, channel.id, user.id);
+    if (requiresAgreement) {
+      await channel.send({
+        components: [buildTicketTermsContainer()],
+        flags: MessageFlags.IsComponentsV2,
+      });
+    }
     if (order) {
       await channel.send({
         content: formatTicketDetails(ticketType, order),
@@ -618,7 +631,77 @@ async function handleCommand(interaction) {
 
 client.on("interactionCreate", (interaction) => {
   let action;
-  if (interaction.isChatInputCommand()) {
+  if (interaction.isButton() && interaction.customId === "ticket:agree") {
+    action = (async () => {
+      if (!interaction.inGuild()) {
+        await interaction.reply({
+          content: "This agreement can only be accepted in a server ticket.",
+          ephemeral: true,
+        });
+        return;
+      }
+
+      const ticket = database.getTicket(interaction.channelId);
+      if (!ticket || ticket.status !== "open" || ticket.opener_id !== interaction.user.id) {
+        await interaction.reply({
+          content: "Only the owner of an open ticket can accept this agreement.",
+          ephemeral: true,
+        });
+        return;
+      }
+
+      await interaction.deferReply({ ephemeral: true });
+      await interaction.channel.permissionOverwrites.edit(interaction.user.id, {
+        SendMessages: true,
+      });
+      await interaction.message.edit({
+        components: buildTicketHandlerComponents(),
+      });
+      await interaction.editReply("Agreement accepted. You can now chat in your ticket.");
+    })();
+  } else if (
+    interaction.isButton() &&
+    (interaction.customId === "ticket:handler:trudis" ||
+      interaction.customId === "ticket:handler:giyu")
+  ) {
+    action = (async () => {
+      if (!interaction.inGuild()) {
+        await interaction.reply({
+          content: "A handler can only be chosen in a server ticket.",
+          ephemeral: true,
+        });
+        return;
+      }
+
+      const ticket = database.getTicket(interaction.channelId);
+      if (!ticket || ticket.status !== "open" || ticket.opener_id !== interaction.user.id) {
+        await interaction.reply({
+          content: "Only the owner of an open ticket can choose its handler.",
+          ephemeral: true,
+        });
+        return;
+      }
+
+      const handler = interaction.customId.slice("ticket:handler:".length);
+      if (handler === "trudis") {
+        await interaction.update({
+          components: [buildTrudisPaymentRulesContainer()],
+        });
+        return;
+      }
+
+      if (handler === "giyu") {
+        await interaction.update({
+          components: [buildGiyuPaymentRulesContainer()],
+        });
+        return;
+      }
+
+      await interaction.update({
+        components: buildTicketHandlerComponents(handler, true),
+      });
+    })();
+  } else if (interaction.isChatInputCommand()) {
     action = handleCommand(interaction);
   } else if (
     interaction.isModalSubmit() &&

@@ -42,6 +42,8 @@ Run `/monitoring channel` and select the text channel that should receive monito
 
 The `robux` button opens a form for display name, username, quantity, and payment method. The `gcreds` button collects game, IGN, user ID, server ID, and quantity, then asks for the payment method in a second modal because Discord limits each modal to five fields. The `discord` button collects the shop item, delivery method (link, login, or giftbadge), quantity, and payment method. The `prems` button collects the product, `sh/sl profile` or `sh/sl acc`, quantity, and payment method. For these order types, the member confirms or cancels; confirmation creates the private ticket and posts the order details as a regular text message.
 
+Robux, Gcreds, Discord, and Prems tickets also post the terms in a neutral Components V2 container. The ticket owner cannot send messages until they click **I Agree**; support members retain their normal ticket permissions. After agreeing, the owner can select `trudis` or `giyu`; the selection is recorded in the ticket without mentioning or changing access for either person. Either choice replaces the chooser with that handler’s payment rules and receipt image.
+
 When a ticket category reaches Discord's 50-channel limit, the bot creates another `Tickets N` category and saves it for future tickets. Overflow categories are tracked in the persistent database.
 
 The bot needs permission to view/send messages and manage channels.

@@ -1,6 +1,10 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const {
+  buildTicketHandlerComponents,
+  buildTicketTermsContainer,
+  buildGiyuPaymentRulesContainer,
+  buildTrudisPaymentRulesContainer,
   formatDiscordOrderDetails,
   formatGcredsOrderDetails,
   formatPremsOrderDetails,
@@ -9,6 +13,87 @@ const {
   formatRobuxOrderDetails,
   formatTicketDetails,
 } = require("../src/ticket-messages");
+
+test("builds Giyu payment rules with the requested bold heading and receipt image", () => {
+  const container = buildGiyuPaymentRulesContainer().toJSON();
+
+  assert.equal(container.type, 17);
+  assert.equal(container.accent_color, undefined);
+  assert.equal(
+    container.components[0].content,
+    "_ _ ꮺ <:dolcevita:1568681307184173258> dσlc𝚎 vιtα’s **𝓟𝒂𝒚𝒎𝒆𝒏𝒕 𝓡𝒖𝒍𝒆𝒔** ʚଓ\n" +
+      "_ _\n" +
+      "_ _     Please send a screenshot or picture\n" +
+      "_ _     of your receipt as proof of payment,\n" +
+      "_ _     downloaded receipt is not accepted.",
+  );
+  assert.equal(container.components[1].type, 12);
+  assert.equal(
+    container.components[1].items[0].media.url,
+    "https://media.discordapp.net/attachments/1532326997869461545/1579461823336292482/Untitled135_20261026010105.png?ex=6b1fd4f3&is=6b1e8373&hm=67cf3ab611c2c143f86154115a40a122d8151f0be5cda56aa7f9360e6f2e0a0b&format=webp&quality=lossless&width=576&height=768",
+  );
+});
+
+test("builds Trudis payment rules with the receipt image inside a neutral container", () => {
+  const container = buildTrudisPaymentRulesContainer().toJSON();
+
+  assert.equal(container.type, 17);
+  assert.equal(container.accent_color, undefined);
+  assert.equal(
+    container.components[0].content,
+    "_ _ ꮺ  <:dolcevita:1568681307184173258>  dσlc𝚎 vιtα’s __𝓟𝒂𝒚𝒎𝒆𝒏𝒕 𝓡𝒖𝒍𝒆𝒔__ ʚଓ\n" +
+      "_ _\n" +
+      "_ _     Please send a screenshot or picture\n" +
+      "_ _     of your receipt as proof of payment,\n" +
+      "_ _     downloaded receipt is not accepted.",
+  );
+  assert.equal(container.components[1].type, 12);
+  assert.equal(
+    container.components[1].items[0].media.url,
+    "https://media.discordapp.net/attachments/1532326997869461545/1579461823873425528/E6BEAC6C-E7D4-4261-ACBC-6CBF437E4CA7.png?ex=6b1fd4f3&is=6b1e8373&hm=731799e530d8c4bd89f7dc665829e11805f09a777c60cd0089d08d40d6b248c9&format=webp&quality=lossless&width=576&height=768",
+  );
+});
+
+test("builds the ticket handler chooser with buttons outside a neutral container", () => {
+  const [container, actionRow] = buildTicketHandlerComponents();
+  const containerData = container.toJSON();
+  const actionRowData = actionRow.toJSON();
+
+  assert.equal(containerData.type, 17);
+  assert.equal(containerData.accent_color, undefined);
+  assert.equal(
+    containerData.components[0].content,
+    "_ _\n_ _  <:dolcevita:1568681633048170636> —  choose who handle your __𝓣icket__\n_ _",
+  );
+  assert.deepEqual(
+    actionRowData.components.map((button) => [button.label, button.custom_id]),
+    [
+      ["trudis", "ticket:handler:trudis"],
+      ["giyu", "ticket:handler:giyu"],
+    ],
+  );
+  assert.ok(actionRowData.components.every((button) => button.style === 1 && !button.disabled));
+
+  const [selectedContainer, disabledActionRow] = buildTicketHandlerComponents("giyu", true);
+  assert.ok(selectedContainer.toJSON().components[0].content.includes("**giyu** will handle"));
+  assert.ok(disabledActionRow.toJSON().components.every((button) => button.disabled));
+});
+
+test("builds the order terms as a neutral Components V2 container with an I Agree button", () => {
+  const container = buildTicketTermsContainer().toJSON();
+
+  assert.equal(container.type, 17);
+  assert.equal(container.accent_color, undefined);
+  assert.ok(container.components[0].content.includes("**dσlc𝚎 vιtα’s**"));
+  assert.ok(container.components[0].content.includes("force     refunds    are    not    accepted."));
+  assert.equal(container.components[1].components[0].label, "I Agree");
+  assert.equal(container.components[1].components[0].style, 1);
+  assert.equal(container.components[1].components[0].disabled, false);
+  assert.equal(
+    buildTicketTermsContainer(true).toJSON().components[1].components[0].disabled,
+    true,
+  );
+});
 
 test("formats the public report form without requesting a password", () => {
   const message = formatPublicReportForm();
