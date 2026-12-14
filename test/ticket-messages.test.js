@@ -20,7 +20,7 @@ test("builds the ticket panel as a Components V2 container with five ticket butt
   const panel = buildTicketPanel().toJSON();
 
   assert.equal(panel.type, 17);
-  assert.equal(panel.accent_color, undefined);
+  assert.equal(panel.accent_color, 0xf4a8c3);
   assert.ok(panel.components[0].content.startsWith("_ _ ・・・・・  ๑  <:pinkcookie:1562794411082121347>"));
   assert.ok(panel.components[0].content.includes("**𝓣icket  𝓑ooth**"));
   assert.ok(

@@ -30,6 +30,7 @@ const ticketTypes = ["robux", "gcreds", "discord", "prems", "report"];
 
 function buildTicketPanel() {
   return new ContainerBuilder()
+    .setAccentColor(0xf4a8c3)
     .addTextDisplayComponents(
       new TextDisplayBuilder().setContent(
         `_ _ ・・・・・  ๑  <:pinkcookie:1562794411082121347>  ๑  ・・・・・\n` +

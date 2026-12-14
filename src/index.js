@@ -296,17 +296,11 @@ function buildTicketConfirmation(order, confirmationId, ticketType) {
 
 function savePendingTicketOrder(interaction, ticketType, order) {
   const confirmationId = randomUUID();
-  const expiryTimer = setTimeout(
-    () => pendingTicketOrders.delete(confirmationId),
-    15 * 60 * 1000,
-  );
-  expiryTimer.unref();
   pendingTicketOrders.set(confirmationId, {
     guildId: interaction.guildId,
     userId: interaction.user.id,
     ticketType,
     order,
-    expiryTimer,
   });
   return confirmationId;
 }
@@ -716,7 +710,7 @@ client.on("interactionCreate", (interaction) => {
         pendingOrder.guildId !== interaction.guildId
       ) {
         await interaction.reply({
-          content: "This Gcreds form has expired or is not yours. Please start again.",
+          content: "This Gcreds form is no longer available or is not yours. Please start again.",
           ephemeral: true,
         });
         return;
@@ -803,14 +797,13 @@ client.on("interactionCreate", (interaction) => {
         pendingOrder.guildId !== interaction.guildId
       ) {
         await interaction.reply({
-          content: "This confirmation has expired or is not yours.",
+          content: "This confirmation is no longer available or is not yours.",
           ephemeral: true,
         });
         return;
       }
 
       pendingTicketOrders.delete(confirmationId);
-      clearTimeout(pendingOrder.expiryTimer);
       if (actionName === "cancel") {
         await interaction.update({
           content: `${pendingOrder.ticketType} ticket cancelled.`,
