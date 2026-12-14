@@ -27,14 +27,14 @@ Commands are registered automatically when the bot starts. The old message prefi
 
 - `/help` — show commands
 - `/monitoring channel` — choose where `/sendmonitor` submissions are sent (Manage Channels)
-- `/ticket setup` — create or restore the ticket category (Manage Channels)
-- `/ticket panel` — post the Components V2 ticket panel in the current channel (Manage Channels)
+- `/ticket setup category` — choose the category where tickets are created (Manage Channels)
+- `/ticket panel` — post the plain-text ticket panel with five buttons in the current channel (Manage Channels)
 - `/ticket support` — set the optional support role; omit the role to clear it
-- `/ticket open` and `/ticket close` — open or close a ticket
+- `/ticket open` and `/ticket close` — open or close a ticket; members may have multiple open tickets
 - `/sendmonitor` — submit the monitoring form from an open ticket to `#monitoring`
 - `/reportform` — post the report form in the current channel
 
-Run `/ticket setup`, then `/ticket panel` in the channel where you want the panel. The panel uses a neutral Components V2 container without an accent-color sidebar. Members choose a ticket type using one of five buttons in a single row: `robux`, `gcreds`, `discord`, `prems`, or `report`. The `report` button opens a ticket and automatically posts a form for reporting an item issue.
+Run `/ticket setup` and select the category where tickets should be created, then run `/ticket panel` in the channel where you want the panel. The selected category is preferred for new tickets; if it reaches Discord's 50-channel limit, the bot creates and uses overflow categories. The panel is a standard text message with one row of five buttons: `robux`, `gcreds`, `discord`, `prems`, or `report`. The `report` button opens a ticket and automatically posts a form for reporting an item issue.
 
 Use `/reportform` to post the styled report template. It reminds members not to share passwords in Discord.
 
@@ -42,9 +42,9 @@ Run `/monitoring channel` and select the text channel that should receive monito
 
 The `robux` button opens a form for display name, username, quantity, and payment method. The `gcreds` button collects game, IGN, user ID, server ID, and quantity, then asks for the payment method in a second modal because Discord limits each modal to five fields. The `discord` button collects the shop item, delivery method (link, login, or giftbadge), quantity, and payment method. The `prems` button collects the product, `sh/sl profile` or `sh/sl acc`, quantity, and payment method. For these order types, the member confirms or cancels; confirmation creates the private ticket and posts the order details as a regular text message.
 
-Robux, Gcreds, Discord, and Prems tickets also post the terms in a neutral Components V2 container. The ticket owner cannot send messages until they click **I Agree**; support members retain their normal ticket permissions. After agreeing, the owner can select `trudis` or `giyu`; the selection is recorded in the ticket without mentioning or changing access for either person. Either choice replaces the chooser with that handler’s payment rules and receipt image.
+Robux, Gcreds, Discord, and Prems tickets post the order details first, followed by the terms in a neutral Components V2 container. The ticket owner cannot send messages until they click **I Agree**; support members retain their normal ticket permissions. After agreeing, the owner can select `trudis` or `giyu`; the selection is recorded in the ticket without mentioning or changing access for either person. Either choice displays that handler’s payment rules and receipt image, and the owner can still use the buttons to switch handlers.
 
-When a ticket category reaches Discord's 50-channel limit, the bot creates another `Tickets N` category and saves it for future tickets. Overflow categories are tracked in the persistent database.
+When the selected ticket category reaches Discord's 50-channel limit, the bot creates another `Tickets N` category and saves it for future tickets. Overflow categories are tracked in the persistent database.
 
 The bot needs permission to view/send messages and manage channels.
 

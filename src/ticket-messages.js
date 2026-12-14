@@ -26,6 +26,48 @@ const TICKET_TERMS =
   "* * ⚬  once   order   is   being   processed,  no\n" +
   "* * cancellation   or   refund   request.\n" +
   "* *";
+const ticketTypes = ["robux", "gcreds", "discord", "prems", "report"];
+
+function buildTicketPanel() {
+  return {
+    content:
+      `_ _ ・・・・・  ๑  <:pinkcookie:1562794411082121347>  ๑  ・・・・・\n` +
+      `_ _\n` +
+      `_ _                    **𝓣icket  𝓑ooth**\n` +
+      `\n` +
+      `_ _       ⎯⎯  no   rushing  of  orders.\n` +
+      `_ _\n` +
+      `_ _       ⚬  must    be    a    sure    buyer.\n` +
+      `_ _       ⚬  inactive for 24 hrs = closed.\n` +
+      `_ _       ⚬  each    ticket    must    be   a \n` +
+      `_ _       different   order.\n` +
+      `_ _\n` +
+      `_ _      𝓐𝗰𝗰𝗲𝗽𝘁𝗲𝗱  𝓟𝗮𝘆𝗺𝗲𝗻𝘁  𝓜𝗲𝘁𝗵𝗼𝗱:\n` +
+      `_ _      ➜    ꒰  <:pink_phone:1562813781996998656>  ꒱    __**CASHG**__\n` +
+      `_ _\n` +
+      `-# _ _   <:0cpink_bow:1562803659190829126>  **diskord items:** dekor, svbooze, naytro\n` +
+      `-# _ _   <:0cpink_bow:1562803659190829126>  **premium items:** entertainment, edu-\n` +
+      `-# _ _               cational, music, editing, vi-pn\n` +
+      `-# _ _   <:0cpink_bow:1562803659190829126>  **game credits:** mlbb, valo, codm, etc\n` +
+      `-# _ _   <:0cpink_bow:1562803659190829126>  **robux:** via ++ only\n` +
+      `-# _ _   <:0cpink_bow:1562803659190829126>  **report:** for reporting an item issue\n` +
+      `_ _\n` +
+      `_ _      by opening a ticket, make sure\n` +
+      `_ _      you've    read    the    rules.  <a:vitacheck:1557378165457027072>\n` +
+      `_ _\n` +
+      `_ _ ・・・・・  ๑  <:pinkcookie:1562794411082121347>  ๑  ・・・・・`,
+    components: [
+      new ActionRowBuilder().addComponents(
+        ...ticketTypes.map((ticketType) =>
+          new ButtonBuilder()
+            .setCustomId(`ticket:${ticketType}`)
+            .setLabel(ticketType)
+            .setStyle(ButtonStyle.Primary),
+        ),
+      ),
+    ],
+  };
+}
 
 function buildTicketTermsContainer(disabled = false) {
   return new ContainerBuilder()
@@ -80,26 +122,26 @@ function buildPaymentRulesContainer(heading, imageUrl) {
 
 function buildTrudisPaymentRulesContainer() {
   return buildPaymentRulesContainer(
-    "_ _ ꮺ  <:dolcevita:1568681307184173258>  dσlc𝚎 vιtα’s __𝓟𝒂𝒚𝒎𝒆𝒏𝒕 𝓡𝒖𝒍𝒆𝒔__ ʚଓ",
+    "_ _ ꮺ  <:dolcevita:1567562829001658428>  dσlc𝚎 vιtα’s __𝓟𝒂𝒚𝒎𝒆𝒏𝒕 𝓡𝒖𝒍𝒆𝒔__ ʚଓ",
     PAYMENT_RECEIPT_IMAGE_URL,
   );
 }
 
 function buildGiyuPaymentRulesContainer() {
   return buildPaymentRulesContainer(
-    "_ _ ꮺ <:dolcevita:1568681307184173258> dσlc𝚎 vιtα’s **𝓟𝒂𝒚𝒎𝒆𝒏𝒕 𝓡𝒖𝒍𝒆𝒔** ʚଓ",
+    "_ _ ꮺ  <:dolcevita:1567562829001658428>  dσlc𝚎 vιtα’s __𝓟𝒂𝒚𝒎𝒆𝒏𝒕 𝓡𝒖𝒍𝒆𝒔__ ʚଓ",
     GIYU_PAYMENT_RECEIPT_IMAGE_URL,
   );
 }
 
 function formatRobuxOrderDetails(order) {
   return (
-    `## _ _ rσbux⸺tιck𝚎t   (<:pink_phone:1562813781996998656>)\n` +
+    `## _ _ rσbux⸺tιck𝚎t   (<:pink_phone:1562813781996998656> )\n` +
     `_ _ hello! a staff member will be with\n` +
     `_ _ you   shortly.  please   don’t  spam\n` +
     `_ _ pings,   and   strictly   no   rushing.\n` +
     `_ _\n` +
-    `_ _ :sweets_candy:  —  **order  details  !**\n` +
+    `_ _ <:sweets_candy:1561070771093119106>  —  **order  details  !**\n` +
     `_ _\n` +
     `_ _ \` Display Name  \`  : ${order.displayName}\n` +
     `_ _ \`  Username   \`  : ${order.username}\n` +
@@ -204,8 +246,10 @@ function formatTicketDetails(ticketType, order) {
 }
 
 module.exports = {
+  buildTicketPanel,
   buildTicketHandlerComponents,
   buildTicketTermsContainer,
+  ticketTypes,
   buildGiyuPaymentRulesContainer,
   buildTrudisPaymentRulesContainer,
   formatRobuxOrderDetails,

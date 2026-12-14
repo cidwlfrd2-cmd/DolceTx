@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
 const {
+  buildTicketPanel,
   buildTicketHandlerComponents,
   buildTicketTermsContainer,
   buildGiyuPaymentRulesContainer,
@@ -12,7 +13,22 @@ const {
   formatReportForm,
   formatRobuxOrderDetails,
   formatTicketDetails,
+  ticketTypes,
 } = require("../src/ticket-messages");
+
+test("builds the ticket panel as plain text with five ticket buttons", () => {
+  const panel = buildTicketPanel();
+
+  assert.ok(panel.content.startsWith("_ _ ・・・・・  ๑  <:pinkcookie:1562794411082121347>"));
+  assert.ok(panel.content.includes("**𝓣icket  𝓑ooth**"));
+  assert.ok(panel.content.endsWith("_ _ ・・・・・  ๑  <:pinkcookie:1562794411082121347>  ๑  ・・・・・"));
+  assert.equal(panel.embeds, undefined);
+  assert.equal(panel.flags, undefined);
+  assert.deepEqual(
+    panel.components[0].toJSON().components.map((button) => [button.label, button.custom_id]),
+    ticketTypes.map((ticketType) => [ticketType, `ticket:${ticketType}`]),
+  );
+});
 
 test("builds Giyu payment rules with the requested bold heading and receipt image", () => {
   const container = buildGiyuPaymentRulesContainer().toJSON();
@@ -21,7 +37,7 @@ test("builds Giyu payment rules with the requested bold heading and receipt imag
   assert.equal(container.accent_color, undefined);
   assert.equal(
     container.components[0].content,
-    "_ _ ꮺ <:dolcevita:1568681307184173258> dσlc𝚎 vιtα’s **𝓟𝒂𝒚𝒎𝒆𝒏𝒕 𝓡𝒖𝒍𝒆𝒔** ʚଓ\n" +
+    "_ _ ꮺ  <:dolcevita:1567562829001658428>  dσlc𝚎 vιtα’s __𝓟𝒂𝒚𝒎𝒆𝒏𝒕 𝓡𝒖𝒍𝒆𝒔__ ʚଓ\n" +
       "_ _\n" +
       "_ _     Please send a screenshot or picture\n" +
       "_ _     of your receipt as proof of payment,\n" +
@@ -41,7 +57,7 @@ test("builds Trudis payment rules with the receipt image inside a neutral contai
   assert.equal(container.accent_color, undefined);
   assert.equal(
     container.components[0].content,
-    "_ _ ꮺ  <:dolcevita:1568681307184173258>  dσlc𝚎 vιtα’s __𝓟𝒂𝒚𝒎𝒆𝒏𝒕 𝓡𝒖𝒍𝒆𝒔__ ʚଓ\n" +
+    "_ _ ꮺ  <:dolcevita:1567562829001658428>  dσlc𝚎 vιtα’s __𝓟𝒂𝒚𝒎𝒆𝒏𝒕 𝓡𝒖𝒍𝒆𝒔__ ʚଓ\n" +
       "_ _\n" +
       "_ _     Please send a screenshot or picture\n" +
       "_ _     of your receipt as proof of payment,\n" +
@@ -77,6 +93,10 @@ test("builds the ticket handler chooser with buttons outside a neutral container
   const [selectedContainer, disabledActionRow] = buildTicketHandlerComponents("giyu", true);
   assert.ok(selectedContainer.toJSON().components[0].content.includes("**giyu** will handle"));
   assert.ok(disabledActionRow.toJSON().components.every((button) => button.disabled));
+
+  const [changeContainer, changeActionRow] = buildTicketHandlerComponents("trudis");
+  assert.ok(changeContainer.toJSON().components[0].content.includes("**trudis** will handle"));
+  assert.ok(changeActionRow.toJSON().components.every((button) => !button.disabled));
 });
 
 test("builds the order terms as a neutral Components V2 container with an I Agree button", () => {
@@ -128,11 +148,20 @@ test("formats Robux order details as a regular text message", () => {
     paymentMethod: "Cash App",
   });
 
-  assert.ok(message.startsWith("## _ _ rσbux⸺tιck𝚎t"));
-  assert.ok(message.includes("` Display Name  `  : Display"));
-  assert.ok(message.includes("`  Username   `  : buyer123"));
-  assert.ok(message.includes("` Quantity `  : 500"));
-  assert.ok(message.includes("`   mop    `  : Cash App"));
+  assert.equal(
+    message,
+    "## _ _ rσbux⸺tιck𝚎t   (<:pink_phone:1562813781996998656> )\n" +
+      "_ _ hello! a staff member will be with\n" +
+      "_ _ you   shortly.  please   don’t  spam\n" +
+      "_ _ pings,   and   strictly   no   rushing.\n" +
+      "_ _\n" +
+      "_ _ <:sweets_candy:1561070771093119106>  —  **order  details  !**\n" +
+      "_ _\n" +
+      "_ _ ` Display Name  `  : Display\n" +
+      "_ _ `  Username   `  : buyer123\n" +
+      "_ _ ` Quantity `  : 500\n" +
+      "_ _ `   mop    `  : Cash App",
+  );
 });
 
 test("formats Gcreds order details as a regular text message", () => {

@@ -54,10 +54,19 @@ const commands = [
     .setName("ticket")
     .setDescription("Configure and manage support tickets")
     .addSubcommand((subcommand) =>
-      subcommand.setName("setup").setDescription("Create or restore the ticket category"),
+      subcommand
+        .setName("setup")
+        .setDescription("Choose the category where tickets are created")
+        .addChannelOption((option) =>
+          option
+            .setName("category")
+            .setDescription("Category where new tickets will be created")
+            .addChannelTypes(ChannelType.GuildCategory)
+            .setRequired(true),
+        ),
     )
     .addSubcommand((subcommand) =>
-      subcommand.setName("panel").setDescription("Post a Components V2 ticket panel here"),
+      subcommand.setName("panel").setDescription("Send the plain-text ticket panel here"),
     )
     .addSubcommand((subcommand) =>
       subcommand

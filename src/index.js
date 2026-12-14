@@ -8,7 +8,6 @@ const {
   ButtonStyle,
   ChannelType,
   Client,
-  ContainerBuilder,
   GatewayIntentBits,
   ModalBuilder,
   MessageFlags,
@@ -17,11 +16,11 @@ const {
   Routes,
   TextInputBuilder,
   TextInputStyle,
-  TextDisplayBuilder,
 } = require("discord.js");
 const { createDatabase } = require("./database");
 const { commands } = require("./commands");
 const {
+  buildTicketPanel,
   buildTicketHandlerComponents,
   buildTicketTermsContainer,
   buildGiyuPaymentRulesContainer,
@@ -29,6 +28,7 @@ const {
   formatPublicReportForm,
   formatReportForm,
   formatTicketDetails,
+  ticketTypes,
 } = require("./ticket-messages");
 const { formatMonitoringForm } = require("./monitoring-message");
 
@@ -41,7 +41,6 @@ const databasePath = path.resolve(process.env.DATABASE_PATH || "./data/bot.sqlit
 const database = createDatabase(databasePath);
 const ticketCreationQueues = new Map();
 const pendingTicketOrders = new Map();
-const ticketTypes = ["robux", "gcreds", "discord", "prems", "report"];
 const agreementTicketTypes = new Set(["robux", "gcreds", "discord", "prems"]);
 
 const client = new Client({
@@ -72,49 +71,6 @@ async function withTicketCreationLock(guildId, createTicket) {
       ticketCreationQueues.delete(guildId);
     }
   }
-}
-
-function buildTicketPanel() {
-  return new ContainerBuilder()
-    .addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(
-        `_ _ ・・・・・  ๑  <:pinkcookie:1562794411082121347>  ๑  ・・・・・\n` +
-          `_ _\n` +
-          `_ _                    **𝓣icket  𝓑ooth**\n` +
-          `\n` +
-          `_ _       ⎯⎯  no   rushing  of  orders.\n` +
-          `_ _\n` +
-          `_ _       ⚬  must    be    a    sure    buyer.\n` +
-          `_ _       ⚬  inactive for 24 hrs = closed.\n` +
-          `_ _       ⚬  each    ticket    must    be   a \n` +
-          `_ _       different   order.\n` +
-          `_ _\n` +
-          `_ _      𝓐𝗰𝗰𝗲𝗽𝘁𝗲𝗱  𝓟𝗮𝘆𝗺𝗲𝗻𝘁  𝓜𝗲𝘁𝗵𝗼𝗱:\n` +
-          `_ _      ➜    ꒰  <:pink_phone:1562813781996998656>  ꒱    __**CASHG**__\n` +
-          `_ _\n` +
-          `-# _ _   <:0cpink_bow:1562803659190829126>  **diskord items:** dekor, svbooze, naytro\n` +
-          `-# _ _   <:0cpink_bow:1562803659190829126>  **premium items:** entertainment, edu-\n` +
-          `-# _ _               cational, music, editing, vi-pn\n` +
-          `-# _ _   <:0cpink_bow:1562803659190829126>  **game credits:** mlbb, valo, codm, etc\n` +
-          `-# _ _   <:0cpink_bow:1562803659190829126>  **robux:** via ++ only\n` +
-          `-# _ _   <:0cpink_bow:1562803659190829126>  **report:** for reporting an item issue\n` +
-          `_ _\n` +
-          `_ _      by opening a ticket, make sure\n` +
-          `_ _      you've    read    the    rules.  <a:vitacheck:1557378165457027072>\n` +
-          `_ _\n` +
-          `_ _ ・・・・・  ๑  <:pinkcookie:1562794411082121347>  ๑  ・・・・・`,
-      ),
-    )
-    .addActionRowComponents(
-      new ActionRowBuilder().addComponents(
-        ...ticketTypes.map((ticketType) =>
-          new ButtonBuilder()
-            .setCustomId(`ticket:${ticketType}`)
-            .setLabel(ticketType)
-            .setStyle(ButtonStyle.Primary),
-        ),
-      ),
-    );
 }
 
 function buildRobuxOrderModal() {
@@ -358,15 +314,6 @@ function savePendingTicketOrder(interaction, ticketType, order) {
 async function createTicketForUser(guild, user, member, ticketType, respond, order = null) {
   await withTicketCreationLock(guild.id, async () => {
     const settings = database.ensureGuild(guild.id);
-    const openTicket = database.getOpenTicket(guild.id, user.id);
-    if (openTicket) {
-      const channel = guild.channels.cache.get(openTicket.channel_id);
-      if (channel) {
-        await respond(`You already have an open ticket: ${channel.toString()}`);
-        return;
-      }
-      database.closeTicket(openTicket.channel_id);
-    }
 
     if (!settings.ticket_category_id) {
       await respond("Tickets are not set up yet. Ask an administrator to run `ticket setup`.");
@@ -426,12 +373,6 @@ async function createTicketForUser(guild, user, member, ticketType, respond, ord
       permissionOverwrites,
     });
     database.createTicket(guild.id, channel.id, user.id);
-    if (requiresAgreement) {
-      await channel.send({
-        components: [buildTicketTermsContainer()],
-        flags: MessageFlags.IsComponentsV2,
-      });
-    }
     if (order) {
       await channel.send({
         content: formatTicketDetails(ticketType, order),
@@ -446,6 +387,12 @@ async function createTicketForUser(guild, user, member, ticketType, respond, ord
       await channel.send(
         `${user.toString()} opened a **${ticketType}** ticket. Use \`/ticket close\` to close it.`,
       );
+    }
+    if (requiresAgreement) {
+      await channel.send({
+        components: [buildTicketTermsContainer()],
+        flags: MessageFlags.IsComponentsV2,
+      });
     }
     await respond(`Your ticket is ready: ${channel.toString()}`);
   });
@@ -464,16 +411,12 @@ async function handleTicketCommand(interaction) {
       return;
     }
 
-    const existing = settings.ticket_category_id
-      ? guild.channels.cache.get(settings.ticket_category_id)
-      : null;
-    const category =
-      existing?.type === ChannelType.GuildCategory
-        ? existing
-        : await guild.channels.create({
-            name: "Tickets",
-            type: ChannelType.GuildCategory,
-          });
+    const category = interaction.options.getChannel("category", true);
+    if (category.type !== ChannelType.GuildCategory || category.guildId !== guildId) {
+      await respond("Choose a category from this server.");
+      return;
+    }
+
     database.setTicketSetup(guildId, category.id, settings.support_role_id);
     await respond(`Ticket category set to ${category.toString()}.`);
     return;
@@ -488,10 +431,9 @@ async function handleTicketCommand(interaction) {
       await respond("Run `/ticket setup` before posting a ticket panel.");
       return;
     }
-    await interaction.reply({
-      components: [buildTicketPanel()],
-      flags: MessageFlags.IsComponentsV2,
-    });
+    await interaction.deferReply({ ephemeral: true });
+    await interaction.channel.send(buildTicketPanel());
+    await interaction.deleteReply();
     return;
   }
 
@@ -554,7 +496,7 @@ async function handleCommand(interaction) {
     await interaction.reply({
       content: [
         "`/monitoring channel` - choose the destination for monitoring forms",
-        "`/ticket setup` - create or restore the ticket category",
+        "`/ticket setup category` - choose the category where tickets are created",
         "`/ticket panel` - post the ticket panel in this channel",
         "`/ticket support` - set or clear the support role",
         "`/ticket open` and `/ticket close` - open or close a ticket",
@@ -685,14 +627,20 @@ client.on("interactionCreate", (interaction) => {
       const handler = interaction.customId.slice("ticket:handler:".length);
       if (handler === "trudis") {
         await interaction.update({
-          components: [buildTrudisPaymentRulesContainer()],
+          components: [
+            buildTrudisPaymentRulesContainer(),
+            ...buildTicketHandlerComponents(handler),
+          ],
         });
         return;
       }
 
       if (handler === "giyu") {
         await interaction.update({
-          components: [buildGiyuPaymentRulesContainer()],
+          components: [
+            buildGiyuPaymentRulesContainer(),
+            ...buildTicketHandlerComponents(handler),
+          ],
         });
         return;
       }

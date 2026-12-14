@@ -36,14 +36,12 @@ function createDatabase(databasePath) {
       FOREIGN KEY (guild_id) REFERENCES guild_settings(guild_id) ON DELETE CASCADE
     );
 
-    CREATE UNIQUE INDEX IF NOT EXISTS one_open_ticket_per_member
-      ON tickets (guild_id, opener_id) WHERE status = 'open';
-
     INSERT OR IGNORE INTO ticket_categories (guild_id, category_id)
     SELECT guild_id, ticket_category_id
     FROM guild_settings
     WHERE ticket_category_id IS NOT NULL;
   `);
+  db.exec("DROP INDEX IF EXISTS one_open_ticket_per_member");
 
   const guildSettingsColumns = db.pragma("table_info(guild_settings)");
   if (!guildSettingsColumns.some((column) => column.name === "monitoring_channel_id")) {
@@ -68,12 +66,14 @@ function createDatabase(databasePath) {
     "INSERT OR IGNORE INTO ticket_categories (guild_id, category_id) VALUES (?, ?)",
   );
   const listTicketCategories = db.prepare(`
-    SELECT category_id FROM ticket_categories
-    WHERE guild_id = ?
-    ORDER BY created_at, rowid
-  `);
-  const getOpenTicket = db.prepare(`
-    SELECT * FROM tickets WHERE guild_id = ? AND opener_id = ? AND status = 'open'
+    SELECT ticket_categories.category_id
+    FROM ticket_categories
+    LEFT JOIN guild_settings USING (guild_id)
+    WHERE ticket_categories.guild_id = ?
+    ORDER BY
+      CASE WHEN ticket_categories.category_id = guild_settings.ticket_category_id THEN 0 ELSE 1 END,
+      ticket_categories.created_at,
+      ticket_categories.rowid
   `);
   const getTicket = db.prepare("SELECT * FROM tickets WHERE channel_id = ?");
   const createTicket = db.prepare(`
@@ -111,9 +111,6 @@ function createDatabase(databasePath) {
     addTicketCategory(guildId, categoryId) {
       ensureGuild.run(guildId);
       addTicketCategoryStatement.run(guildId, categoryId);
-    },
-    getOpenTicket(guildId, openerId) {
-      return getOpenTicket.get(guildId, openerId);
     },
     getTicket(channelId) {
       return getTicket.get(channelId);
