@@ -29,34 +29,37 @@ const TICKET_TERMS =
 const ticketTypes = ["robux", "gcreds", "discord", "prems", "report"];
 
 function buildTicketPanel() {
-  return {
-    content:
-      `_ _ ・・・・・  ๑  <:pinkcookie:1562794411082121347>  ๑  ・・・・・\n` +
-      `_ _\n` +
-      `_ _                    **𝓣icket  𝓑ooth**\n` +
-      `\n` +
-      `_ _       ⎯⎯  no   rushing  of  orders.\n` +
-      `_ _\n` +
-      `_ _       ⚬  must    be    a    sure    buyer.\n` +
-      `_ _       ⚬  inactive for 24 hrs = closed.\n` +
-      `_ _       ⚬  each    ticket    must    be   a \n` +
-      `_ _       different   order.\n` +
-      `_ _\n` +
-      `_ _      𝓐𝗰𝗰𝗲𝗽𝘁𝗲𝗱  𝓟𝗮𝘆𝗺𝗲𝗻𝘁  𝓜𝗲𝘁𝗵𝗼𝗱:\n` +
-      `_ _      ➜    ꒰  <:pink_phone:1562813781996998656>  ꒱    __**CASHG**__\n` +
-      `_ _\n` +
-      `-# _ _   <:0cpink_bow:1562803659190829126>  **diskord items:** dekor, svbooze, naytro\n` +
-      `-# _ _   <:0cpink_bow:1562803659190829126>  **premium items:** entertainment, edu-\n` +
-      `-# _ _               cational, music, editing, vi-pn\n` +
-      `-# _ _   <:0cpink_bow:1562803659190829126>  **game credits:** mlbb, valo, codm, etc\n` +
-      `-# _ _   <:0cpink_bow:1562803659190829126>  **robux:** via ++ only\n` +
-      `-# _ _   <:0cpink_bow:1562803659190829126>  **report:** for reporting an item issue\n` +
-      `_ _\n` +
-      `_ _      by opening a ticket, make sure\n` +
-      `_ _      you've    read    the    rules.  <a:vitacheck:1557378165457027072>\n` +
-      `_ _\n` +
-      `_ _ ・・・・・  ๑  <:pinkcookie:1562794411082121347>  ๑  ・・・・・`,
-    components: [
+  return new ContainerBuilder()
+    .addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(
+        `_ _ ・・・・・  ๑  <:pinkcookie:1562794411082121347>  ๑  ・・・・・\n` +
+          `_ _\n` +
+          `_ _                    **𝓣icket  𝓑ooth**\n` +
+          `\n` +
+          `_ _       ⎯⎯  no   rushing  of  orders.\n` +
+          `_ _\n` +
+          `_ _       ⚬  must    be    a    sure    buyer.\n` +
+          `_ _       ⚬  inactive for 24 hrs = closed.\n` +
+          `_ _       ⚬  each    ticket    must    be   a \n` +
+          `_ _       different   order.\n` +
+          `_ _\n` +
+          `_ _      𝓐𝗰𝗰𝗲𝗽𝘁𝗲𝗱  𝓟𝗮𝘆𝗺𝗲𝗻𝘁  𝓜𝗲𝘁𝗵𝗼𝗱:\n` +
+          `_ _      ➜    ꒰  <:pink_phone:1562813781996998656>  ꒱    __**CASHG**__\n` +
+          `_ _\n` +
+          `-# _ _   <:0cpink_bow:1562803659190829126>  **diskord items:** dekor, svbooze, naytro\n` +
+          `-# _ _   <:0cpink_bow:1562803659190829126>  **premium items:** entertainment, edu-\n` +
+          `-# _ _               cational, music, editing, vi-pn\n` +
+          `-# _ _   <:0cpink_bow:1562803659190829126>  **game credits:** mlbb, valo, codm, etc\n` +
+          `-# _ _   <:0cpink_bow:1562803659190829126>  **robux:** via ++ only\n` +
+          `-# _ _   <:0cpink_bow:1562803659190829126>  **report:** for reporting an item issue\n` +
+          `_ _\n` +
+          `_ _      by opening a ticket, make sure\n` +
+          `_ _      you've    read    the    rules.  <a:vitacheck:1557378165457027072>\n` +
+          `_ _\n` +
+          `_ _ ・・・・・  ๑  <:pinkcookie:1562794411082121347>  ๑  ・・・・・`,
+      ),
+    )
+    .addActionRowComponents(
       new ActionRowBuilder().addComponents(
         ...ticketTypes.map((ticketType) =>
           new ButtonBuilder()
@@ -65,8 +68,7 @@ function buildTicketPanel() {
             .setStyle(ButtonStyle.Primary),
         ),
       ),
-    ],
-  };
+    );
 }
 
 function buildTicketTermsContainer(disabled = false) {

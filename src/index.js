@@ -432,7 +432,10 @@ async function handleTicketCommand(interaction) {
       return;
     }
     await interaction.deferReply({ ephemeral: true });
-    await interaction.channel.send(buildTicketPanel());
+    await interaction.channel.send({
+      components: [buildTicketPanel()],
+      flags: MessageFlags.IsComponentsV2,
+    });
     await interaction.deleteReply();
     return;
   }

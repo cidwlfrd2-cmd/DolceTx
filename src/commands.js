@@ -66,7 +66,7 @@ const commands = [
         ),
     )
     .addSubcommand((subcommand) =>
-      subcommand.setName("panel").setDescription("Send the plain-text ticket panel here"),
+      subcommand.setName("panel").setDescription("Post the Components V2 ticket panel here"),
     )
     .addSubcommand((subcommand) =>
       subcommand

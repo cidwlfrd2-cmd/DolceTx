@@ -16,16 +16,23 @@ const {
   ticketTypes,
 } = require("../src/ticket-messages");
 
-test("builds the ticket panel as plain text with five ticket buttons", () => {
-  const panel = buildTicketPanel();
+test("builds the ticket panel as a Components V2 container with five ticket buttons", () => {
+  const panel = buildTicketPanel().toJSON();
 
-  assert.ok(panel.content.startsWith("_ _ ・・・・・  ๑  <:pinkcookie:1562794411082121347>"));
-  assert.ok(panel.content.includes("**𝓣icket  𝓑ooth**"));
-  assert.ok(panel.content.endsWith("_ _ ・・・・・  ๑  <:pinkcookie:1562794411082121347>  ๑  ・・・・・"));
-  assert.equal(panel.embeds, undefined);
-  assert.equal(panel.flags, undefined);
+  assert.equal(panel.type, 17);
+  assert.equal(panel.accent_color, undefined);
+  assert.ok(panel.components[0].content.startsWith("_ _ ・・・・・  ๑  <:pinkcookie:1562794411082121347>"));
+  assert.ok(panel.components[0].content.includes("**𝓣icket  𝓑ooth**"));
+  assert.ok(
+    panel.components[0].content.endsWith(
+      "_ _ ・・・・・  ๑  <:pinkcookie:1562794411082121347>  ๑  ・・・・・",
+    ),
+  );
+  assert.ok(panel.components[0].content.includes("<:pink_phone:1562813781996998656>"));
+  assert.ok(panel.components[0].content.includes("<:0cpink_bow:1562803659190829126>"));
+  assert.ok(panel.components[0].content.includes("<a:vitacheck:1557378165457027072>"));
   assert.deepEqual(
-    panel.components[0].toJSON().components.map((button) => [button.label, button.custom_id]),
+    panel.components[1].components.map((button) => [button.label, button.custom_id]),
     ticketTypes.map((ticketType) => [ticketType, `ticket:${ticketType}`]),
   );
 });

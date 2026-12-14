@@ -6,7 +6,7 @@ A Discord bot with private support tickets. Server settings and ticket records a
 
 1. Use Node.js 20 or newer.
 2. Copy `.env.example` to `.env` and set `DISCORD_TOKEN` to your bot token.
-3. Invite the bot with both the `bot` and `applications.commands` scopes and permissions to view/send messages and manage channels.
+3. Invite the bot with both the `bot` and `applications.commands` scopes and permissions to view/send messages, manage channels, and use external emojis.
 4. Run `npm install`, then `npm start`.
 
 The local database defaults to `./data/bot.sqlite`. Set `DATABASE_PATH` to change it.
@@ -28,13 +28,13 @@ Commands are registered automatically when the bot starts. The old message prefi
 - `/help` — show commands
 - `/monitoring channel` — choose where `/sendmonitor` submissions are sent (Manage Channels)
 - `/ticket setup category` — choose the category where tickets are created (Manage Channels)
-- `/ticket panel` — post the plain-text ticket panel with five buttons in the current channel (Manage Channels)
+- `/ticket panel` — post the Components V2 ticket panel with five buttons in the current channel (Manage Channels)
 - `/ticket support` — set the optional support role; omit the role to clear it
 - `/ticket open` and `/ticket close` — open or close a ticket; members may have multiple open tickets
 - `/sendmonitor` — submit the monitoring form from an open ticket to `#monitoring`
 - `/reportform` — post the report form in the current channel
 
-Run `/ticket setup` and select the category where tickets should be created, then run `/ticket panel` in the channel where you want the panel. The selected category is preferred for new tickets; if it reaches Discord's 50-channel limit, the bot creates and uses overflow categories. The panel is a standard text message with one row of five buttons: `robux`, `gcreds`, `discord`, `prems`, or `report`. The `report` button opens a ticket and automatically posts a form for reporting an item issue.
+Run `/ticket setup` and select the category where tickets should be created, then run `/ticket panel` in the channel where you want the panel. The selected category is preferred for new tickets; if it reaches Discord's 50-channel limit, the bot creates and uses overflow categories. The panel is a Components V2 container with one row of five buttons: `robux`, `gcreds`, `discord`, `prems`, or `report`. The `report` button opens a ticket and automatically posts a form for reporting an item issue.
 
 Use `/reportform` to post the styled report template. It reminds members not to share passwords in Discord.
 
@@ -46,7 +46,7 @@ Robux, Gcreds, Discord, and Prems tickets post the order details first, followed
 
 When the selected ticket category reaches Discord's 50-channel limit, the bot creates another `Tickets N` category and saves it for future tickets. Overflow categories are tracked in the persistent database.
 
-The bot needs permission to view/send messages and manage channels.
+The bot needs permission to view/send messages, manage channels, and use external emojis. The external-emoji permission is required for emojis hosted by another server.
 
 ## Test
 
