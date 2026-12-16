@@ -14,7 +14,6 @@ const GIYU_PAYMENT_RECEIPT_IMAGE_URL =
   "https://media.discordapp.net/attachments/1532326997869461545/1579461823336292482/Untitled135_20261026010105.png?ex=6b1fd4f3&is=6b1e8373&hm=67cf3ab611c2c143f86154115a40a122d8151f0be5cda56aa7f9360e6f2e0a0b&format=webp&quality=lossless&width=576&height=768";
 
 const TICKET_TERMS =
-  "1. * *\n" +
   "* * ` 🧁 `  **dσlc𝚎 vιtα’s** t𝚎rm σf s𝚎rvιc𝚎  ʚଓ\n" +
   "* * αll   sweeties   bought   αre   finαl   αnd\n" +
   "* * cαnnot    be    refunded.\n" +
@@ -30,7 +29,6 @@ const ticketTypes = ["robux", "gcreds", "discord", "prems", "report"];
 
 function buildTicketPanel() {
   return new ContainerBuilder()
-    .setAccentColor(0xf4a8c3)
     .addTextDisplayComponents(
       new TextDisplayBuilder().setContent(
         `_ _ ・・・・・  ๑  <:pinkcookie:1562794411082121347>  ๑  ・・・・・\n` +
