@@ -150,7 +150,7 @@ test("formats the public report form without requesting a password", () => {
 });
 
 test("formats the report form with corrected item wording", () => {
-  const prompt = "![:dolcevita~12:](https://cdn.discordapp.com/emojis/1568681633048170636.webp?size=44)";
+  const prompt = "<:dolcevita:1568681633048170636>";
   assert.equal(
     formatReportForm(),
     `Please complete this form to report any issues or concerns regarding our shop.\n\n` +
