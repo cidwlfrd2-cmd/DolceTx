@@ -146,10 +146,10 @@ function formatRobuxOrderDetails(order) {
     `_ _\n` +
     `_ _ <:sweets_candy:1561070771093119106>  —  **order  details  !**\n` +
     `_ _\n` +
-    `_ _ \` Display Name  \`  : ${order.displayName}\n` +
-    `_ _ \`  Username   \`  : ${order.username}\n` +
-    `_ _ \` Quantity \`  : ${order.quantity}\n` +
-    `_ _ \`   mop    \`  : ${order.paymentMethod}`
+    `_ _ \` Display Name \`  : ${order.displayName}\n` +
+    `_ _ \` Username       \`  : ${order.username}\n` +
+    `_ _ \` Quantity         \`  : ${order.quantity}\n` +
+    `_ _ \` Mop               \`  : ${order.paymentMethod}`
   );
 }
 

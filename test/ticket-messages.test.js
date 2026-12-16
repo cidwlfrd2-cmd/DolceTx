@@ -180,10 +180,10 @@ test("formats Robux order details as a regular text message", () => {
       "_ _\n" +
       "_ _ <:sweets_candy:1561070771093119106>  —  **order  details  !**\n" +
       "_ _\n" +
-      "_ _ ` Display Name  `  : Display\n" +
-      "_ _ `  Username   `  : buyer123\n" +
-      "_ _ ` Quantity `  : 500\n" +
-      "_ _ `   mop    `  : Cash App",
+      "_ _ ` Display Name `  : Display\n" +
+      "_ _ ` Username       `  : buyer123\n" +
+      "_ _ ` Quantity         `  : 500\n" +
+      "_ _ ` Mop               `  : Cash App",
   );
 });
 
