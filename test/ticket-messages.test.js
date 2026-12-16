@@ -16,24 +16,36 @@ const {
   ticketTypes,
 } = require("../src/ticket-messages");
 
-test("builds the ticket panel as a Components V2 container with five ticket buttons", () => {
-  const panel = buildTicketPanel().toJSON();
+test("keeps the ticket panel container separate from five buttons in 3/2 rows", () => {
+  const [container, firstRow, secondRow] = buildTicketPanel().map((component) => component.toJSON());
 
-  assert.equal(panel.type, 17);
-  assert.equal(panel.accent_color, undefined);
-  assert.ok(panel.components[0].content.startsWith("_ _ ・・・・・  ๑  <:pinkcookie:1562794411082121347>"));
-  assert.ok(panel.components[0].content.includes("**𝓣icket  𝓑ooth**"));
+  assert.equal(container.type, 17);
+  assert.equal(container.accent_color, undefined);
+  assert.ok(container.components[0].content.startsWith("_ _ ・・・・・  ๑  <:pinkcookie:1562794411082121347>"));
+  assert.ok(container.components[0].content.includes("**𝓣icket  𝓑ooth**"));
   assert.ok(
-    panel.components[0].content.endsWith(
+    container.components[0].content.endsWith(
       "_ _ ・・・・・  ๑  <:pinkcookie:1562794411082121347>  ๑  ・・・・・",
     ),
   );
-  assert.ok(panel.components[0].content.includes("<:pink_phone:1562813781996998656>"));
-  assert.ok(panel.components[0].content.includes("<:0cpink_bow:1562803659190829126>"));
-  assert.ok(panel.components[0].content.includes("<a:vitacheck:1557378165457027072>"));
+  assert.ok(container.components[0].content.includes("<:pink_phone:1562813781996998656>"));
+  assert.ok(container.components[0].content.includes("<:0cpink_bow:1562803659190829126>"));
+  assert.ok(container.components[0].content.includes("<a:vitacheck:1557378165457027072>"));
   assert.deepEqual(
-    panel.components[1].components.map((button) => [button.label, button.custom_id]),
-    ticketTypes.map((ticketType) => [ticketType, `ticket:${ticketType}`]),
+    firstRow.components.map((button) => [button.label, button.custom_id]),
+    ticketTypes.slice(0, 3).map((ticketType) => [ticketType, `ticket:${ticketType}`]),
+  );
+  assert.deepEqual(
+    secondRow.components.map((button) => [button.label, button.custom_id]),
+    ticketTypes.slice(3).map((ticketType) => [ticketType, `ticket:${ticketType}`]),
+  );
+  assert.deepEqual(
+    [container, firstRow, secondRow].map((component) => component.type),
+    [17, 1, 1],
+  );
+  assert.deepEqual(
+    [...firstRow.components, ...secondRow.components].map((button) => button.label),
+    ticketTypes,
   );
 });
 
