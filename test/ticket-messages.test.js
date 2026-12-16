@@ -47,6 +47,9 @@ test("keeps the ticket panel container separate from five buttons in 3/2 rows", 
     [...firstRow.components, ...secondRow.components].map((button) => button.label),
     ticketTypes,
   );
+  assert.ok(
+    [...firstRow.components, ...secondRow.components].every((button) => button.style === 2),
+  );
 });
 
 test("builds Giyu payment rules with the requested bold heading and receipt image", () => {
@@ -127,7 +130,7 @@ test("builds the order terms as a neutral Components V2 container with an I Agre
   assert.ok(container.components[0].content.includes("**dσlc𝚎 vιtα’s**"));
   assert.ok(container.components[0].content.includes("force     refunds    are    not    accepted."));
   assert.equal(container.components[1].components[0].label, "I Agree");
-  assert.equal(container.components[1].components[0].style, 1);
+  assert.equal(container.components[1].components[0].style, 2);
   assert.equal(container.components[1].components[0].disabled, false);
   assert.equal(
     buildTicketTermsContainer(true).toJSON().components[1].components[0].disabled,

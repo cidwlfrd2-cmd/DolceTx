@@ -62,7 +62,7 @@ function buildTicketPanel() {
     new ButtonBuilder()
       .setCustomId(`ticket:${ticketType}`)
       .setLabel(ticketType)
-      .setStyle(ButtonStyle.Primary),
+      .setStyle(ButtonStyle.Secondary),
   );
 
   return [
@@ -80,7 +80,7 @@ function buildTicketTermsContainer(disabled = false) {
         new ButtonBuilder()
           .setCustomId("ticket:agree")
           .setLabel("I Agree")
-          .setStyle(ButtonStyle.Primary)
+          .setStyle(ButtonStyle.Secondary)
           .setDisabled(disabled),
       ),
     );
